@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Akademik Personal — MIP UNMUL</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; line-height: 1.5; }
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .inline-flex { display: inline-flex; }
+        .flex-col { flex-direction: column; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .w-full { width: 100%; }
+        .min-h-screen { min-height: 100vh; }
+
+        /* Login Gate */
+        #loginGate {
+            position: fixed; inset: 0; z-index: 100;
+            background: linear-gradient(135deg, #041e2e 0%, #072f46 55%, #0d9488 100%);
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .login-card {
+            background: #ffffff; width: 100%; max-width: 400px;
+            border-radius: 20px; padding: 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
+        }
+        .login-brand { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #0d9488; margin-bottom: 4px; }
+        .login-title { font-size: 22px; font-weight: 800; color: #072f46; margin: 0 0 6px; }
+        .login-sub { font-size: 13px; color: #64748b; margin: 0 0 20px; }
+        .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 16px; }
+        .role-btn { border: none; background: transparent; padding: 9px 12px; border-radius: 9px; font-size: 13px; font-weight: 700; color: #475569; cursor: pointer; transition: all .15s; }
+        .role-btn.active { background: #072f46; color: #ffffff; box-shadow: 0 2px 6px rgba(7,47,70,0.25); }
+        .field-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+        .input {
+            width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+            font-size: 13px; color: #0f172a; background: #ffffff; outline: none; transition: border-color .15s;
+        }
+        .input:focus { border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 9px 14px; border-radius: 10px; border: none; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: all .15s; white-space: nowrap; text-decoration: none;
+        }
+        .btn-primary { background: #072f46; color: #ffffff; }
+        .btn-primary:hover { background: #0b4666; }
+        .btn-teal { background: #0d9488; color: #ffffff; }
+        .btn-teal:hover { background: #0f766e; }
+        .btn-teal-soft { background: #ccfbf1; color: #0f766e; }
+        .btn-teal-soft:hover { background: #99f6e4; }
+        .btn-slate { background: #e2e8f0; color: #334155; }
+        .btn-slate:hover { background: #cbd5e1; }
+        .btn-danger { background: #fee2e2; color: #b91c1c; }
+        .btn-danger:hover { background: #fecaca; }
+        .btn-amber { background: #fef3c7; color: #b45309; }
+        .btn-amber:hover { background: #fde68a; }
+
+        /* App Header */
+        header {
+            position: sticky; top: 0; z-index: 40;
+            background: #ffffff; border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+        }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+        .header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+        .brand-box { display: flex; align-items: center; gap: 12px; }
+        .brand-logo {
+            width: 40px; height: 40px; border-radius: 12px; background: #072f46; color: #2dd4bf;
+            display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px;
+        }
+        .brand-title { font-size: 16px; font-weight: 800; color: #072f46; margin: 0; }
+        .brand-meta { font-size: 12px; color: #64748b; }
+
+        /* Navigation Tabs */
+        nav.tab-bar { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 10px; scrollbar-width: thin; }
+        .nav-tab {
+            border: none; background: transparent; color: #475569; padding: 8px 13px; border-radius: 10px;
+            font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all .15s;
+        }
+        .nav-tab:hover { background: #f1f5f9; color: #072f46; }
+        .nav-tab.active { background: #072f46; color: #ffffff; }
+
+        /* Main Layout */
+        main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 40px; }
+        .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 18px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); margin-bottom: 18px; }
+        .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+        .card-title { font-size: 16px; font-weight: 800; color: #072f46; margin: 0; }
+        .card-sub { font-size: 12px; color: #64748b; margin: 2px 0 0; }
+
+        /* KPI Grid */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+        .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+        .kpi-val { font-size: 28px; font-weight: 800; color: #072f46; margin-top: 4px; }
+
+        /* Charts */
+        .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+        .chart-wrap { position: relative; height: 260px; width: 100%; }
+
+        /* Filters */
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+        .filter-bar .input { max-width: 280px; }
+
+        /* Tables */
+        .table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+        thead { background: #f8fafc; border-bottom: 2px solid #cbd5e1; }
+        th { padding: 10px 12px; font-weight: 800; color: #072f46; white-space: nowrap; }
+        td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #1e293b; vertical-align: top; }
+        tbody tr:hover { background: #f8fafc; }
+        tbody tr:last-child td { border-bottom: none; }
+        th.col-no { width: 48px; text-align: center; font-weight: 800; color: #072f46; }
+        td.col-no { width: 48px; text-align: center; font-weight: 400; color: #64748b; }
+
+        /* Links & Badges */
+        .link-btn {
+            display: inline-block; padding: 4px 10px; border-radius: 8px;
+            font-size: 11px; font-weight: 700; text-decoration: none;
+            background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+        }
+        .link-btn:hover { background: #bae6fd; }
+        .doi-btn {
+            display: inline-block; padding: 4px 10px; border-radius: 8px;
+            font-size: 11px; font-weight: 700; text-decoration: none;
+            background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe;
+        }
+        .doi-btn:hover { background: #ddd6fe; }
+        .action-links { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+        .badge {
+            display: inline-block; padding: 4px 9px; border-radius: 9999px;
+            font-size: 11px; font-weight: 700; white-space: nowrap;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed; bottom: 20px; right: 20px; z-index: 200;
+            background: #072f46; color: #ffffff; padding: 10px 16px; border-radius: 12px;
+            font-size: 12.5px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+
+        /* Modal */
+        #recordModal {
+            position: fixed; inset: 0; z-index: 150;
+            background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-card {
+            background: #ffffff; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+            border-radius: 18px; padding: 22px; box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 14px 0; }
+
+        /* Master Category Pills */
+        .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .cat-pill {
+            padding: 6px 12px; border-radius: 9999px; border: 1px solid #cbd5e1;
+            background: #ffffff; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .cat-pill.active { background: #0d9488; color: #ffffff; border-color: #0d9488; }
+
+        /* Sync Box */
+        .sync-box { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+        .sync-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+        .sync-status { font-size: 12px; color: #0f766e; font-weight: 600; margin-top: 8px; }
+
+        /* Print / Unduh PDF A4 */
+        #printHeader { display: none; }
+        @media print {
+            @page { size: A4 landscape; margin: 12mm; }
+            body { background: #ffffff !important; color: #0f172a !important; }
+            #loginGate, #toast, #recordModal, header, .no-print, .sync-box, .cat-pills, .filter-bar { display: none !important; }
+            #appShell { display: block !important; }
+            #printHeader {
+                display: block !important; margin-bottom: 12px; padding-bottom: 8px;
+                border-bottom: 2px solid #072f46;
+            }
+            #printHeader h1 { font-size: 16px; font-weight: 800; color: #072f46; margin: 0; }
+            #printHeader p { font-size: 11px; color: #475569; margin: 2px 0 0; }
+            main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+            .table-wrap { border: none !important; overflow: visible !important; }
+            table { font-size: 10px !important; }
+            th, td { border: 1px solid #cbd5e1 !important; padding: 5px 6px !important; white-space: normal !important; }
+            thead { display: table-header-group; background: #f1f5f9 !important; }
+            tr { page-break-inside: avoid; }
+            #tab-master th:last-child, #tab-master td:last-child { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN GATE -->
+    <div id="loginGate">
+        <div class="login-card">
+            <div class="login-brand">MIP UNMUL</div>
+            <h1 class="login-title">Database Akademik Personal</h1>
+            <p class="login-sub">Masuk untuk melihat atau mengelola data sesuai Spreadsheet.</p>
+
+            <div class="role-switch">
+                <button type="button" id="roleAdminBtn" class="role-btn active">Admin</button>
+                <button type="button" id="roleGuestBtn" class="role-btn">Tamu</button>
+            </div>
+
+            <div id="passwordWrap" style="margin-bottom:16px;">
+                <label class="field-label" for="adminPassInput">Sandi Admin</label>
+                <input id="adminPassInput" type="password" class="input" placeholder="Masukkan sandi admin (default: admin123)" value="admin123">
+            </div>
+
+            <button type="button" id="loginSubmitBtn" class="btn btn-primary w-full" style="padding:11px;font-size:13px;">Masuk</button>
+        </div>
+    </div>
+
+    <!-- APP SHELL -->
+    <div id="appShell" class="hidden min-h-screen">
+        <header>
+            <div class="container">
+                <div class="header-top">
+                    <div class="brand-box">
+                        <div class="brand-logo">U</div>
+                        <div>
+                            <h1 class="brand-title">Database Akademik MIP UNMUL</h1>
+                            <div id="modeLabel" class="brand-meta">Mode: Tamu</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" id="downloadPdfBtn" class="btn btn-primary">Unduh PDF (A4)</button>
+                        <button type="button" id="quickPullBtn" class="btn btn-teal-soft">Tarik Sheets</button>
+                        <button type="button" id="logoutBtn" class="btn btn-slate">Keluar</button>
+                    </div>
+                </div>
+                <nav class="tab-bar" id="tabBar">
+                    <button type="button" class="nav-tab active" data-tab="ringkasan">Ringkasan</button>
+                    <button type="button" class="nav-tab" data-tab="publikasi">Publikasi</button>
+                    <button type="button" class="nav-tab" data-tab="beasiswa">Beasiswa</button>
+                    <button type="button" class="nav-tab" data-tab="lulusan">Lulusan</button>
+                    <button type="button" class="nav-tab" data-tab="mahasiswa">Mahasiswa Aktif</button>
+                    <button type="button" class="nav-tab" data-tab="dosen">Dosen</button>
+                    <button type="button" class="nav-tab" data-tab="buku">Buku</button>
+                    <button type="button" class="nav-tab" data-tab="hki">HKI</button>
+                    <button type="button" class="nav-tab" data-tab="surattugas">Surat Tugas</button>
+                    <button type="button" class="nav-tab hidden" data-tab="master" id="masterNavBtn">Master Data</button>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <!-- Header Khusus Cetak PDF A4 -->
+            <div id="printHeader">
+                <h1 id="printTitle">Laporan Data — Database Akademik MIP UNMUL</h1>
+                <p id="printMeta"></p>
+            </div>
+
+            <!-- RINGKASAN -->
+            <section id="tab-ringkasan" class="tab-panel">
+                <div class="kpi-grid" id="kpiGrid"></div>
+                <div class="chart-grid">
+                    <div class="card">
+                        <h2 class="card-title">Publikasi per Tahun</h2>
+                        <p class="card-sub" style="margin-bottom:10px;">Jumlah artikel berdasarkan kolom Year di Spreadsheet</p>
+                        <div class="chart-wrap"><canvas id="pubYearChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h2 class="card-title">Distribusi Akreditasi Publikasi</h2>
+                        <p class="card-sub" style="margin-bottom:10px;">Proporsi kategori akreditasi saat ini</p>
+                        <div class="chart-wrap"><canvas id="pubAccredChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PUBLIKASI -->
+            <section id="tab-publikasi" class="tab-panel hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Data Publikasi</h2>
+                            <p class="card-sub">Menampilkan seluruh artikel sesuai Spreadsheet</p>
+                        </div>
+                        <span id="pubCountBadge" class="badge" style="background:#e2e8f0;color:#072f46;">0 Data</span>
+                    </div>
+                    <div class="filter-bar">
+                        <select id="pubYearFilter" class="input" style="max-width:170px;">
+                            <option value="">Semua Tahun</option>
+                        </select>
+                        <select id="pubAccredFilter" class="input" style="max-width:210px;">
+                            <option value="">Semua Akreditasi</option>
+                        </select>
+                        <input id="pubSearch" type="text" class="input" placeholder="Cari judul, penulis, akreditasi...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="col-no">No</th>
+                                    <th>Tahun</th>
+                                    <th>Judul</th>
+                                    <th>Penulis</th>
+                                    <th>Akreditasi</th>
+                                    <th>Lihat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pubTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BEASISWA -->
+            <section id="tab-beasiswa" class="tab-panel hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Data Beasiswa</h2>
+                            <p class="card-sub">Penerima beasiswa sesuai Spreadsheet</p>
+                        </div>
+                        <span id="beasiswaCount" class="badge" style="background:#e2e8f0;color:#072f46;">0 Data</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="col-no">No</th>
+                                    <th>Nama</th>
+                                    <th>NIM</th>
+                                    <th>Angkatan</th>
+                                    <th>Skema</th>
+                                    <th>Total</th>
+                                    <th>No SK</th>
+                                </tr>
+                            </thead>
+                            <tbody id="beasiswaTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LULUSAN -->
+            <section id="tab-lulusan" class="tab-panel hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Data Lulusan</h2>
+                            <p class="card-sub">Alumni sesuai Spreadsheet</p>
+                        </div>
+                        <span id="lulusanCount" class="badge" style="background:#e2e8f0;color:#072f46;">0 Data</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="col-no">No</th>
+                                    <th>NIM</th>
+                                    <th>Nama</th>
+                                    <th>IPK</th>
+                                    <th>Lama Studi</th>
+                                    <th>Judul Publikasi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lulusanTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MAHASISWA AKTIF -->
+            <section id="tab-mahasiswa" class="tab-panel hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Data Mahasiswa Aktif</h2>
+                            <p class="card-sub">Mahasiswa aktif sesuai Spreadsheet</p>
+                        </div>
+                        <span id="mhsCount" class="badge" style="background:#e2e8f0;color:#072f46;">0 Data</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="col-no">No</th>
+                                    <th>NIM</th>
+                                    <th>Nama</th>
+                                    <th>SKS</th>
+                                    <th>IPK</th>
+                                    <th>Lama Studi</th>
+                                    <th>Organisasi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mhsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DOSEN -->
+            <section id="tab-dosen" class="tab-panel hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Data Dosen</h2>
+                            <p class="card-sub">Dosen pengajar sesuai Spreadsheet</p>
+                        </div>
+                        <span id="dosenCount" class="badge" style="background:#e2e8f0;color:#072f46;">0 Data</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="col-no">No</th>
+                                    <th>Nama</th>
+                                    <th>Jabatan</th>
+                                    <th>Serdos</th>
+                                    <th>Bimbingan TA</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dosenTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BUKU -->
+            <section id="tab-buku" class="tab-panel hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Data Buku</h2>
+                            <p class="card-sub">Karya buku sesuai Spreadsheet</p>
+                        </div>
+                        <span id="bukuCount" class="badge" style="background:#e2e8f0;color:#072f46;">0 Data</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="col-no">No</th>
+                                    <th>Judul</th>
+                                    <th>Penulis</th>
+                                    <th>Link</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bukuTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HKI -->
+            <section id="tab-hki" class="tab-panel hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Data HKI</h2>
+                            <p class="card-sub">Hak Kekayaan Intelektual sesuai Spreadsheet</p>
+                        </div>
+                        <span id="hkiCount" class="badge" style="background:#e2e8f0;color:#072f46;">0 Data</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="col-no">No</th>
+                                    <th>Judul</th>
+                                    <th>Penulis</th>
+                                    <th>Link</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hkiTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SURAT TUGAS -->
+            <section id="tab-surattugas" class="tab-panel hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Data Surat Tugas</h2>
+                            <p class="card-sub">Surat tugas sesuai Spreadsheet</p>
+                        </div>
+                        <span id="stCount" class="badge" style="background:#e2e8f0;color:#072f46;">0 Data</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="col-no">No</th>
+                                    <th>Nama</th>
+                                    <th>Sebagai</th>
+                                    <th>Kegiatan</th>
+                                    <th>Pelaksanaan</th>
+                                    <th>No Surat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MASTER DATA (ADMIN) -->
+            <section id="tab-master" class="tab-panel hidden">
+                <div class="sync-box">
+                    <div style="font-size:13px;font-weight:800;color:#072f46;">Sinkronisasi Google Sheets (Realtime)</div>
+                    <div class="sync-row">
+                        <input id="sheetsUrlInput" type="url" class="input" style="flex:1;min-width:240px;" placeholder="Tempel URL Apps Script Web App (/exec)">
+                        <button type="button" id="saveUrlBtn" class="btn btn-primary">Simpan URL</button>
+                        <button type="button" id="pullBtn" class="btn btn-teal">Tarik</button>
+                        <button type="button" id="pushBtn" class="btn btn-amber">Kirim</button>
+                    </div>
+                    <div class="sync-row">
+                        <label style="font-size:12px;color:#334155;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                            <input type="checkbox" id="autoSyncCheck"> Auto-sync tiap 30 detik (saat tab aktif)
+                        </label>
+                    </div>
+                    <div id="syncStatus" class="sync-status">Belum disinkronkan. Tempel URL /exec lalu klik Simpan URL → Tarik.</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Master Data (Admin)</h2>
+                            <p class="card-sub">Kelola seluruh kategori data — otomatis disinkronkan ke Google Sheets</p>
+                        </div>
+                        <button type="button" id="addRecordBtn" class="btn btn-teal no-print">+ Tambah Data</button>
+                    </div>
+                    <div class="cat-pills" id="masterCatPills"></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead id="masterThead"></thead>
+                            <tbody id="masterTbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT -->
+    <div id="recordModal" class="hidden">
+        <div class="modal-card">
+            <h2 id="modalTitle" class="card-title">Tambah Data</h2>
+            <form id="recordForm">
+                <div id="modalFields" class="form-grid"></div>
+                <div class="flex justify-between gap-2" style="margin-top:16px;">
+                    <button type="button" id="modalCancelBtn" class="btn btn-slate">Batal</button>
+                    <button type="submit" class="btn btn-teal">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden"></div>
+
+    <script>
+    (function () {
+        const STORAGE_KEY = 'unmul_mip_db_v3';
+        const URL_KEY = 'unmul_mip_sheets_url';
+        const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbx1Y6oo8kLLJmdSgupnIU2bWbATo8mOoqFWG75D973Kr2hpg64QOGS7CjyyFCk9-b1E/exec';
+        const ADMIN_PASS = 'admin123';
+
+        const SCHEMAS = {
+            publikasi: {
+                label: 'Publikasi',
+                fields: ['year', 'judul', 'author', 'akreditasi', 'link_doi'],
+                headers: ['Tahun', 'Judul', 'Penulis', 'Akreditasi', 'Lihat']
+            },
+            beasiswa: {
+                label: 'Beasiswa',
+                fields: ['nama', 'nim', 'angkatan', 'skema', 'total', 'noSk'],
+                headers: ['Nama', 'NIM', 'Angkatan', 'Skema', 'Total', 'No SK']
+            },
+            lulusan: {
+                label: 'Lulusan',
+                fields: ['nim', 'nama', 'ipk', 'lamaStudi', 'judulPub'],
+                headers: ['NIM', 'Nama', 'IPK', 'Lama Studi', 'Judul Publikasi']
+            },
+            mahasiswa: {
+                label: 'Mahasiswa Aktif',
+                fields: ['nim', 'nama', 'sks', 'ipk', 'lamaStudi', 'organisasi'],
+                headers: ['NIM', 'Nama', 'SKS', 'IPK', 'Lama Studi', 'Organisasi']
+            },
+            dosen: {
+                label: 'Dosen',
+                fields: ['nama', 'jabatan', 'serdos', 'bimbinganTa'],
+                headers: ['Nama', 'Jabatan', 'Serdos', 'Bimbingan TA']
+            },
+            buku: {
+                label: 'Buku',
+                fields: ['judul', 'penulis', 'link'],
+                headers: ['Judul', 'Penulis', 'Link']
+            },
+            hki: {
+                label: 'HKI',
+                fields: ['judul', 'penulis', 'link'],
+                headers: ['Judul', 'Penulis', 'Link']
+            },
+            surattugas: {
+                label: 'Surat Tugas',
+                fields: ['nama', 'sebagai', 'kegiatan', 'pelaksanaan', 'noSurat'],
+                headers: ['Nama', 'Sebagai', 'Kegiatan', 'Pelaksanaan', 'No Surat']
+            }
+        };
+
+        const DEFAULT_DB = {
+            publikasi: [],
+            beasiswa: [],
+            lulusan: [],
+            mahasiswa: [],
+            dosen: [],
+            buku: [],
+            hki: [],
+            surattugas: []
+        };
+
+        let charts = {};
+        let state = {
+            role: 'admin',
+            activeTab: 'ringkasan',
+            masterCategory: 'publikasi',
+            editId: null,
+            autoSyncTimer: null,
+            db: loadDb()
+        };
+
+        function esc(val) {
+            return String(val === null || val === undefined ? '' : val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function loadDb() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DB));
+                const parsed = JSON.parse(raw);
+                const db = {};
+                Object.keys(SCHEMAS).forEach((k) => {
+                    db[k] = Array.isArray(parsed[k]) ? parsed[k] : [];
+                });
+                return db;
+            } catch (e) {
+                return JSON.parse(JSON.stringify(DEFAULT_DB));
+            }
+        }
+
+        function saveDb() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        function getAkreditasiBadgeStyle(label) {
+            const key = String(label || '').trim().toLowerCase();
+            if (!key) return 'background:#f1f5f9;color:#475569;';
+            if (key.includes('scopus q1')) return 'background:#fee2e2;color:#991b1b;';
+            if (key.includes('scopus q2')) return 'background:#e0e7ff;color:#3730a3;';
+            if (key.includes('scopus q3')) return 'background:#fef3c7;color:#92400e;';
+            if (key.includes('scopus q4')) return 'background:#fecaca;color:#b91c1c;';
+            if (key.includes('sinta 1')) return 'background:#d1fae5;color:#065f46;';
+            if (key.includes('sinta 2')) return 'background:#dbeafe;color:#1e40af;';
+            if (key.includes('sinta 3')) return 'background:#ccfbf1;color:#0f766e;';
+            if (key.includes('sinta 4')) return 'background:#dcfce7;color:#166534;';
+            if (key.includes('sinta 5')) return 'background:#ede9fe;color:#5b21b6;';
+            if (key.includes('sinta 6')) return 'background:#f3e8ff;color:#6b21a8;';
+            if (key.includes('prosiding')) return 'background:#fef9c3;color:#854d0e;';
+            return 'background:#e2e8f0;color:#334155;';
+        }
+
+        function formatCell(field, val, row) {
+            const raw = val === null || val === undefined ? '' : String(val).trim();
+            if (field === 'link_doi') {
+                const links = [];
+                const linkVal = row && row.link ? String(row.link).trim() : '';
+                const doiVal = row && row.doi ? String(row.doi).trim() : '';
+                if (linkVal) {
+                    const href = linkVal.startsWith('http://') || linkVal.startsWith('https://') ? linkVal : 'https://' + linkVal;
+                    links.push(`<a class="link-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Lihat</a>`);
+                }
+                if (doiVal) {
+                    const href = doiVal.startsWith('http://') || doiVal.startsWith('https://') ? doiVal : 'https://doi.org/' + doiVal.replace(/^doi:\s*/i, '');
+                    links.push(`<a class="doi-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Doi</a>`);
+                }
+                return links.length ? `<div class="action-links">${links.join('')}</div>` : '-';
+            }
+            if (!raw) return '-';
+            if (field === 'akreditasi') {
+                return `<span class="badge" style="${getAkreditasiBadgeStyle(raw)}">${esc(raw)}</span>`;
+            }
+            if (field === 'doi' && (raw.startsWith('http://') || raw.startsWith('https://'))) {
+                return `<a class="doi-btn" href="${esc(raw)}" target="_blank" rel="noopener noreferrer">Doi</a>`;
+            }
+            if (field === 'link' || raw.startsWith('http://') || raw.startsWith('https://')) {
+                const href = raw.startsWith('http://') || raw.startsWith('https://') ? raw : 'https://' + raw;
+                return `<a class="link-btn" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Lihat</a>`;
+            }
+            return esc(raw);
+        }
+
+        function renderKPIs() {
+            const grid = document.getElementById('kpiGrid');
+            if (!grid) return;
+            grid.innerHTML = Object.keys(SCHEMAS).map((k) => {
+                const count = (state.db[k] || []).length;
+                return `<div class="kpi-card">
+                    <div class="kpi-label">${esc(SCHEMAS[k].label)}</div>
+                    <div class="kpi-val">${count}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderCharts() {
+            if (typeof Chart === 'undefined') return;
+            const pubs = state.db.publikasi || [];
+
+            const yearMap = {};
+            const accredMap = {};
+            pubs.forEach((p) => {
+                const y = String(p.year || 'Lainnya').trim() || 'Lainnya';
+                const a = String(p.akreditasi || 'Belum diisi').trim() || 'Belum diisi';
+                yearMap[y] = (yearMap[y] || 0) + 1;
+                accredMap[a] = (accredMap[a] || 0) + 1;
+            });
+
+            const years = Object.keys(yearMap).sort();
+            const yearCtx = document.getElementById('pubYearChart');
+            if (yearCtx) {
+                if (charts.year) charts.year.destroy();
+                charts.year = new Chart(yearCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: years,
+                        datasets: [{
+                            label: 'Jumlah Publikasi',
+                            data: years.map((y) => yearMap[y]),
+                            backgroundColor: '#0d9488',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+                });
+            }
+
+            const accreds = Object.keys(accredMap);
+            const accredCtx = document.getElementById('pubAccredChart');
+            if (accredCtx) {
+                if (charts.accred) charts.accred.destroy();
+                const palette = ['#0d9488', '#072f46', '#d97706', '#2563eb', '#dc2626', '#7c3aed', '#059669', '#64748b'];
+                charts.accred = new Chart(accredCtx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: accreds,
+                        datasets: [{
+                            data: accreds.map((a) => accredMap[a]),
+                            backgroundColor: accreds.map((_, i) => palette[i % palette.length]),
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+            }
+        }
+
+        function populatePubFilters() {
+            const pubs = state.db.publikasi || [];
+            const yrSel = document.getElementById('pubYearFilter');
+            const acSel = document.getElementById('pubAccredFilter');
+            if (!yrSel || !acSel) return;
+
+            const prevYr = yrSel.value;
+            const prevAc = acSel.value;
+            const years = [...new Set(pubs.map((p) => String(p.year || '').trim()).filter(Boolean))].sort();
+            const accreds = [...new Set(pubs.map((p) => String(p.akreditasi || '').trim()).filter(Boolean))].sort();
+
+            yrSel.innerHTML = '<option value="">Semua Tahun</option>' + years.map((y) => `<option value="${esc(y)}">${esc(y)}</option>`).join('');
+            acSel.innerHTML = '<option value="">Semua Akreditasi</option>' + accreds.map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+            yrSel.value = prevYr;
+            acSel.value = prevAc;
+        }
+
+        function renderPublikasi() {
+            const tbody = document.getElementById('pubTableBody');
+            const badge = document.getElementById('pubCountBadge');
+            if (!tbody) return;
+            const yr = (document.getElementById('pubYearFilter').value || '').trim();
+            const ac = (document.getElementById('pubAccredFilter').value || '').trim();
+            const q = (document.getElementById('pubSearch').value || '').trim().toLowerCase();
+
+            const rows = (state.db.publikasi || []).filter((r) => {
+                if (yr && String(r.year || '').trim() !== yr) return false;
+                if (ac && String(r.akreditasi || '').trim() !== ac) return false;
+                if (q) {
+                    const hay = `${r.year || ''} ${r.judul || ''} ${r.author || ''} ${r.akreditasi || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (badge) badge.textContent = `${rows.length} Data`;
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">Tidak ada data publikasi.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map((r, i) => `<tr>
+                <td class="col-no">${i + 1}</td>
+                <td>${esc(r.year)}</td>
+                <td>${esc(r.judul)}</td>
+                <td>${esc(r.author)}</td>
+                <td>${formatCell('akreditasi', r.akreditasi, r)}</td>
+                <td>${formatCell('link_doi', '', r)}</td>
+            </tr>`).join('');
+        }
+
+        function renderSimpleTable(key, tbodyId, countId) {
+            const tbody = document.getElementById(tbodyId);
+            const countEl = document.getElementById(countId);
+            if (!tbody) return;
+            const schema = SCHEMAS[key];
+            const rows = state.db[key] || [];
+            if (countEl) countEl.textContent = `${rows.length} Data`;
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${schema.fields.length + 1}" style="text-align:center;color:#64748b;padding:24px;">Belum ada data ${esc(schema.label)}.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map((r, i) => `<tr>
+                <td class="col-no">${i + 1}</td>
+                ${schema.fields.map((f) => `<td>${formatCell(f, r[f], r)}</td>`).join('')}
+            </tr>`).join('');
+        }
+
+        function renderMasterPills() {
+            const wrap = document.getElementById('masterCatPills');
+            if (!wrap) return;
+            wrap.innerHTML = Object.keys(SCHEMAS).map((k) => {
+                const active = k === state.masterCategory ? 'active' : '';
+                return `<button type="button" class="cat-pill ${active}" data-cat="${k}">${esc(SCHEMAS[k].label)}</button>`;
+            }).join('');
+            wrap.querySelectorAll('.cat-pill').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.masterCategory = btn.getAttribute('data-cat');
+                    renderMasterPills();
+                    renderMasterTable();
+                });
+            });
+        }
+
+        function renderMasterTable() {
+            const thead = document.getElementById('masterThead');
+            const tbody = document.getElementById('masterTbody');
+            if (!thead || !tbody) return;
+            const schema = SCHEMAS[state.masterCategory];
+            const rows = state.db[state.masterCategory] || [];
+
+            thead.innerHTML = `<tr>
+                <th class="col-no">No</th>
+                ${schema.headers.map((h) => `<th>${esc(h)}</th>`).join('')}
+                <th>Aksi</th>
+            </tr>`;
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${schema.headers.length + 2}" style="text-align:center;color:#64748b;padding:24px;">Belum ada data.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((r, i) => `<tr>
+                <td class="col-no">${i + 1}</td>
+                ${schema.fields.map((f) => `<td>${formatCell(f, r[f], r)}</td>`).join('')}
+                <td style="white-space:nowrap;">
+                    <button type="button" class="btn btn-teal-soft" data-edit="${esc(r.id)}">Edit</button>
+                    <button type="button" class="btn btn-danger" data-del="${esc(r.id)}">Hapus</button>
+                </td>
+            </tr>`).join('');
+
+            tbody.querySelectorAll('[data-edit]').forEach((b) => {
+                b.addEventListener('click', () => openModal(b.getAttribute('data-edit')));
+            });
+            tbody.querySelectorAll('[data-del]').forEach((b) => {
+                b.addEventListener('click', () => deleteRecord(b.getAttribute('data-del')));
+            });
+        }
+
+        function openModal(id) {
+            state.editId = id || null;
+            const schema = SCHEMAS[state.masterCategory];
+            const modal = document.getElementById('recordModal');
+            const title = document.getElementById('modalTitle');
+            const fieldsWrap = document.getElementById('modalFields');
+            const existing = id ? (state.db[state.masterCategory] || []).find((x) => String(x.id) === String(id)) : null;
+
+            title.textContent = (existing ? 'Edit ' : 'Tambah ') + schema.label;
+            const modalFields = state.masterCategory === 'publikasi'
+                ? [
+                    { name: 'year', label: 'Tahun' },
+                    { name: 'judul', label: 'Judul' },
+                    { name: 'author', label: 'Penulis' },
+                    { name: 'akreditasi', label: 'Akreditasi' },
+                    { name: 'link', label: 'Link' },
+                    { name: 'doi', label: 'DOI' }
+                ]
+                : schema.fields.map((f, i) => ({ name: f, label: schema.headers[i] }));
+            fieldsWrap.innerHTML = modalFields.map((m) => `<div>
+                <label class="field-label" for="fld_${m.name}">${esc(m.label)}</label>
+                <input id="fld_${m.name}" name="${m.name}" class="input" value="${esc(existing ? existing[m.name] : '')}">
+            </div>`).join('');
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('recordModal').classList.add('hidden');
+            state.editId = null;
+        }
+
+        function deleteRecord(id) {
+            state.db[state.masterCategory] = (state.db[state.masterCategory] || []).filter((x) => String(x.id) !== String(id));
+            saveDb();
+            renderAll();
+            showToast('Data dihapus');
+            pushToSheets();
+        }
+
+        function getSheetsUrl() {
+            const saved = (localStorage.getItem(URL_KEY) || '').trim();
+            return saved || DEFAULT_SHEETS_URL;
+        }
+
+        async function pullFromSheets() {
+            const url = getSheetsUrl();
+            const statusEl = document.getElementById('syncStatus');
+            if (!url) {
+                showToast('Tempel URL /exec dulu di tab Master Data');
+                if (statusEl) statusEl.textContent = 'URL /exec belum disimpan.';
+                return;
+            }
+            if (statusEl) statusEl.textContent = 'Menarik data dari Google Sheets...';
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const summary = [];
+                Object.keys(SCHEMAS).forEach((k) => {
+                    if (Array.isArray(data[k])) {
+                        state.db[k] = data[k].map((row, idx) => {
+                            const obj = Object.assign({}, row);
+                            if (obj.id === undefined || obj.id === null || obj.id === '') obj.id = Date.now() + idx;
+                            return obj;
+                        });
+                    }
+                    summary.push(`${SCHEMAS[k].label}: ${(state.db[k] || []).length}`);
+                });
+                saveDb();
+                renderAll();
+                if (statusEl) statusEl.textContent = 'Berhasil ditarik (' + new Date().toLocaleTimeString('id-ID') + ') — ' + summary.join(' | ');
+                showToast('Data sinkron dari Google Sheets');
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Gagal Tarik Sheets: ' + err.message;
+                showToast('Gagal Tarik Sheets: ' + err.message);
+            }
+        }
+
+        async function pushToSheets() {
+            const url = getSheetsUrl();
+            const statusEl = document.getElementById('syncStatus');
+            if (!url) return;
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    body: JSON.stringify({ data: state.db })
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                if (statusEl) statusEl.textContent = 'Berhasil dikirim ke Sheets (' + new Date().toLocaleTimeString('id-ID') + ')';
+                showToast('Data terkirim ke Google Sheets');
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Gagal Kirim Sheets: ' + err.message;
+            }
+        }
+
+        function switchTab(tab) {
+            state.activeTab = tab;
+            document.querySelectorAll('.nav-tab').forEach((b) => {
+                b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+            });
+            document.querySelectorAll('.tab-panel').forEach((p) => {
+                p.classList.toggle('hidden', p.id !== 'tab-' + tab);
+            });
+            if (tab === 'ringkasan') renderCharts();
+        }
+
+        function renderAll() {
+            renderKPIs();
+            populatePubFilters();
+            renderPublikasi();
+            renderSimpleTable('beasiswa', 'beasiswaTableBody', 'beasiswaCount');
+            renderSimpleTable('lulusan', 'lulusanTableBody', 'lulusanCount');
+            renderSimpleTable('mahasiswa', 'mhsTableBody', 'mhsCount');
+            renderSimpleTable('dosen', 'dosenTableBody', 'dosenCount');
+            renderSimpleTable('buku', 'bukuTableBody', 'bukuCount');
+            renderSimpleTable('hki', 'hkiTableBody', 'hkiCount');
+            renderSimpleTable('surattugas', 'stTableBody', 'stCount');
+            renderMasterPills();
+            renderMasterTable();
+            if (state.activeTab === 'ringkasan') renderCharts();
+        }
+
+        function downloadActiveViewPdfA4() {
+            const tabLabels = {
+                ringkasan: 'Ringkasan Statistik',
+                publikasi: 'Publikasi',
+                beasiswa: 'Beasiswa',
+                lulusan: 'Lulusan',
+                mahasiswa: 'Mahasiswa Aktif',
+                dosen: 'Dosen',
+                buku: 'Buku',
+                hki: 'HKI',
+                surattugas: 'Surat Tugas',
+                master: 'Master Data — ' + (SCHEMAS[state.masterCategory] ? SCHEMAS[state.masterCategory].label : '')
+            };
+            const metaParts = ['Ukuran Kertas: A4 Landscape', 'Dicetak: ' + new Date().toLocaleString('id-ID')];
+            if (state.activeTab === 'publikasi') {
+                const yr = document.getElementById('pubYearFilter').value;
+                const ac = document.getElementById('pubAccredFilter').value;
+                const q = (document.getElementById('pubSearch').value || '').trim();
+                metaParts.push('Tahun: ' + (yr || 'Semua'));
+                metaParts.push('Akreditasi: ' + (ac || 'Semua'));
+                if (q) metaParts.push('Pencarian: "' + q + '"');
+            }
+            document.getElementById('printTitle').textContent = 'Database Akademik MIP UNMUL — ' + (tabLabels[state.activeTab] || state.activeTab);
+            document.getElementById('printMeta').textContent = metaParts.join(' • ');
+            window.print();
+        }
+
+        // Login events
+        document.getElementById('roleAdminBtn').addEventListener('click', () => {
+            state.role = 'admin';
+            document.getElementById('roleAdminBtn').classList.add('active');
+            document.getElementById('roleGuestBtn').classList.remove('active');
+            document.getElementById('passwordWrap').classList.remove('hidden');
+        });
+        document.getElementById('roleGuestBtn').addEventListener('click', () => {
+            state.role = 'guest';
+            document.getElementById('roleGuestBtn').classList.add('active');
+            document.getElementById('roleAdminBtn').classList.remove('active');
+            document.getElementById('passwordWrap').classList.add('hidden');
+        });
+        document.getElementById('loginSubmitBtn').addEventListener('click', () => {
+            if (state.role === 'admin') {
+                const val = document.getElementById('adminPassInput').value;
+                if (val !== ADMIN_PASS) {
+                    showToast('Sandi admin salah (default: admin123)');
+                    return;
+                }
+            }
+            document.getElementById('loginGate').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            document.getElementById('modeLabel').textContent = 'Mode: ' + (state.role === 'admin' ? 'Admin' : 'Tamu');
+            document.getElementById('masterNavBtn').classList.toggle('hidden', state.role !== 'admin');
+            document.getElementById('sheetsUrlInput').value = getSheetsUrl();
+            renderAll();
+            if (state.role === 'guest') {
+                pullFromSheets();
+            }
+        });
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            document.getElementById('appShell').classList.add('hidden');
+            document.getElementById('loginGate').classList.remove('hidden');
+        });
+
+        // Navigation & controls
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+            btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+        document.getElementById('pubYearFilter').addEventListener('change', renderPublikasi);
+        document.getElementById('pubAccredFilter').addEventListener('change', renderPublikasi);
+        document.getElementById('pubSearch').addEventListener('input', renderPublikasi);
+        document.getElementById('quickPullBtn').addEventListener('click', pullFromSheets);
+        document.getElementById('pullBtn').addEventListener('click', pullFromSheets);
+        document.getElementById('pushBtn').addEventListener('click', pushToSheets);
+        document.getElementById('downloadPdfBtn').addEventListener('click', downloadActiveViewPdfA4);
+
+        document.getElementById('saveUrlBtn').addEventListener('click', () => {
+            const url = document.getElementById('sheetsUrlInput').value.trim();
+            localStorage.setItem(URL_KEY, url);
+            showToast('URL Google Sheets disimpan');
+            document.getElementById('syncStatus').textContent = url ? 'URL tersimpan. Silakan klik Tarik.' : 'URL dikosongkan.';
+        });
+        document.getElementById('autoSyncCheck').addEventListener('change', (e) => {
+            clearInterval(state.autoSyncTimer);
+            if (e.target.checked) {
+                state.autoSyncTimer = setInterval(() => {
+                    if (!document.hidden) pullFromSheets();
+                }, 30000);
+                showToast('Auto-sync 30 detik aktif');
+            }
+        });
+
+        // Modal events
+        document.getElementById('addRecordBtn').addEventListener('click', () => openModal(null));
+        document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+        document.getElementById('recordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const schema = SCHEMAS[state.masterCategory];
+            const obj = { id: state.editId || Date.now() };
+            const saveFields = state.masterCategory === 'publikasi'
+                ? ['year', 'judul', 'author', 'akreditasi', 'link', 'doi']
+                : schema.fields;
+            saveFields.forEach((f) => {
+                const inp = document.getElementById('fld_' + f);
+                obj[f] = inp ? inp.value : '';
+            });
+            const arr = state.db[state.masterCategory] || [];
+            if (state.editId) {
+                const idx = arr.findIndex((x) => String(x.id) === String(state.editId));
+                if (idx >= 0) arr[idx] = obj;
+            } else {
+                arr.push(obj);
+            }
+            state.db[state.masterCategory] = arr;
+            saveDb();
+            closeModal();
+            renderAll();
+            showToast('Data tersimpan');
+            pushToSheets();
+        });
+    })();
+    </script>
+</body>
+</html>
